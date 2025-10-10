@@ -1,0 +1,16 @@
+{
+  "name": "@context-hub/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run python app/main.py",
+    "build": "echo 'Backend build completed'",
+    "start": "uv run python app/main.py",
+    "test": "uv run pytest",
+    "test:cov": "uv run pytest --cov=app --cov-report=term-missing",
+    "lint": "uv run ruff check app/",
+    "lint:fix": "uv run ruff check --fix app/",
+    "format": "uv run black app/",
+    "type-check": "uv run mypy app/"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@context-hub/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run python mcp_server_http.py",
+    "build": "echo 'MCP server does not require build step'",
+    "lint": "echo 'MCP server linting not configured'",
+    "type-check": "echo 'MCP server type checking not configured'",
+    "test": "uv run pytest",
+    "clean": "echo 'MCP server cleanup not required'"
+  }
+}
+

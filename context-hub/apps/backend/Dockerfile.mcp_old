@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Non-root 사용자 생성
+RUN groupadd -r appuser && useradd -r -g appuser -m appuser
+
+# 네트워크/통신 테스트용 유틸리티 설치
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl net-tools && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+# MCP에 필요한 의존성만 설치
+RUN uv pip install --system --no-cache fastmcp httpx python-dotenv
+
+# MCP 서버 엔트리포인트만 복사
+COPY apps/mcp-server/mcp_server.py /app/mcp_server.py
+
+USER appuser
+
+# base URL은 환경변수로 전달됨 (주의: /api/v1 미포함 베이스 호스트만 설정)
+ENV FASTAPI_BASE_URL=http://172.10.60.87:30513
+
+CMD ["python", "/app/mcp_server.py"]
+
+# 빌드 및 실행 명령어 정리
+# 빌드:
+# docker build -f apps/backend/Dockerfile.mcp -t harbor.trb.com/library/context-hub-mcp:latest .
+# 실행:
+# docker run -i --rm \
+#   -e FASTAPI_BASE_URL=http://172.10.60.87:30513 \
+#   harbor.trb.com/library/context-hub-mcp:latest

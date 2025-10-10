@@ -1,0 +1,121 @@
+name: Docker Build and Push
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  REGISTRY: harbor.dev.trb.com
+  REGISTRY_NAMESPACE: library
+
+jobs:
+  dockerize-frontend:
+    name: Dockerize Frontend
+    runs-on: [self-hosted, Linux, X64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Harbor
+        run: |
+          echo "${{ secrets.HARBOR_PASSWORD }}" | docker login ${{ env.REGISTRY }} \
+            --username "${{ secrets.HARBOR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -f ./apps/frontend/Dockerfile \
+            -t ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-frontend:latest \
+            -t ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-frontend:${{ github.sha }} \
+            ./apps/frontend
+
+      - name: Push Docker image
+        run: |
+          docker push ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-frontend:latest
+          docker push ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-frontend:${{ github.sha }}
+
+  dockerize-backend:
+    name: Dockerize Backend
+    runs-on: [self-hosted, Linux, X64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Harbor
+        run: |
+          echo "${{ secrets.HARBOR_PASSWORD }}" | docker login ${{ env.REGISTRY }} \
+            --username "${{ secrets.HARBOR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-backend:latest \
+            -t ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-backend:${{ github.sha }} \
+            -f ./apps/backend/Dockerfile \
+            .
+
+      - name: Push Docker image
+        run: |
+          docker push ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-backend:latest
+          docker push ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-backend:${{ github.sha }}
+
+  dockerize-mcp:
+    name: Dockerize MCP
+    runs-on: [self-hosted, Linux, X64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Harbor
+        run: |
+          echo "${{ secrets.HARBOR_PASSWORD }}" | docker login ${{ env.REGISTRY }} \
+            --username "${{ secrets.HARBOR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -f ./apps/mcp-server/Dockerfile.mcp \
+            -t ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-mcp:http \
+            .
+
+      - name: Push Docker image to Harbor
+        run: |
+          docker push ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-mcp:http
+
+  dockerize-docs:
+    name: Dockerize MkDocs
+    runs-on: [self-hosted, Linux, X64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Harbor
+        run: |
+          echo "${{ secrets.HARBOR_PASSWORD }}" | docker login ${{ env.REGISTRY }} \
+            --username "${{ secrets.HARBOR_USERNAME }}" --password-stdin
+
+      - name: Build Docker image (dev)
+        run: |
+          docker build \
+            -f ./mkdocs/Dockerfile \
+            --target dev \
+            -t ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-docs:latest \
+            -t ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-docs:${{ github.sha }} \
+            ./mkdocs
+
+      - name: Push Docker image
+        run: |
+          docker push ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-docs:latest
+          docker push ${{ env.REGISTRY }}/${{ env.REGISTRY_NAMESPACE }}/context-hub-docs:${{ github.sha }}
+
+  kubernetes-deploy:
+    name: Kubernetes Deploy
+    needs:
+      [dockerize-backend, dockerize-frontend, dockerize-mcp, dockerize-docs]
+    runs-on: [self-hosted, Linux, X64]
+
+    steps:
+      - name: kubectl rollout
+        run: |
+          kubectl rollout restart deployment -n context-hub

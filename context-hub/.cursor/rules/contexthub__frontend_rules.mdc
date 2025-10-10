@@ -1,0 +1,651 @@
+---
+description: 프론트엔드 Typescript-React 개발 규칙
+alwaysApply: false
+---
+# 프론트엔드 개발 규칙 (Frontend Development Rules)
+
+## 1. 기본 원칙
+
+### 1.1 단어 명시
+- **Document**: document 라는 단어를 context라는 단어로 치환하여 생각한다
+
+### 1.2 디자인 시스템 참조
+- 디자인 시스템은 별도 문서를 참조: [Context Hub 디자인 레퍼런스 규칙](./contexthub__design_reference_rules.mdc)
+
+## 2. 네비게이션 및 라우팅
+
+### 2.1 메뉴바 구조
+- **위치**: 상단 헤더 내 고정
+- **구성 요소**:
+  - 로고 (왼쪽)
+  - 검색바 (중앙-우측)
+  - 네비게이션 메뉴 (액션 버튼 좌측)
+  - 액션 버튼 (우측)
+
+### 2.2 라우팅 규칙
+- **홈/로고 클릭**: 항상 홈 페이지로 이동
+- **페이지 구조**:
+  - `/` → 홈 페이지 (대략적인 목록 + 히어로 섹션)
+  - `/list` → 전체 목록 페이지 (검색 + 페이지네이션)
+  - `/detail/:id` → 상세 페이지 (context detail)
+  - `/upload` → 컨텍스트 업로드 페이지 (Markdown/Text 지원)
+
+### 2.3 네비게이션 메뉴 항목
+```typescript
+const navigationItems = [
+  { label: 'Libraries', href: '/list' }
+];
+```
+
+## 3. 컴포넌트 아키텍처
+
+### 3.1 컴포넌트 구조
+```
+src/
+├── components/
+│   ├── layout/
+│   │   ├── Header.tsx
+│   │   ├── Footer.tsx
+│   │   ├── Layout.tsx
+│   │   ├── PageLayout.tsx          # 표준 페이지 레이아웃
+│   │   └── ContentSection.tsx      # 콘텐츠 섹션
+│   ├── pages/
+│   │   ├── LibraryList.tsx
+│   │   ├── LibraryDetail.tsx
+│   │   └── SearchResults.tsx
+│   ├── ui/ (컴포넌트)
+│   │   ├── ViewModeToggle.tsx      # 뷰 모드 전환
+│   │   └── ...
+│   └── common/
+│       ├── SearchBar.tsx
+│       ├── ContextCard.tsx
+│       └── LoadingSpinner.tsx
+```
+
+### 3.2 컴포넌트 네이밍 규칙
+- **PascalCase**: 모든 컴포넌트 파일명
+- **기능 기반 네이밍**: `LibraryTable`, `ContextCard`
+- **접미사 사용**: `Header`, `Footer`, `Layout`
+
+### 3.3 Props 인터페이스
+```typescript
+interface ComponentProps {
+  // 필수 props
+  requiredProp: string;
+  // 선택적 props
+  optionalProp?: number;
+  // 이벤트 핸들러
+  onAction?: (data: any) => void;
+  // 스타일링
+  className?: string;
+}
+```
+
+### 3.4 페이지 생성 템플릿
+```typescript
+import { useState, useEffect } from 'react';
+import { FileText, Plus } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { PageLayout } from '../components/layout/PageLayout';
+import { ContentSection } from '../components/layout/ContentSection';
+
+export function NewPage() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // 데이터 로딩 로직
+  }, []);
+
+  const actionButton = (
+    <Button 
+      className="bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 flex items-center gap-2 min-h-[44px]"
+    >
+      <Plus className="w-4 h-4" />
+      새 항목 추가
+    </Button>
+  );
+
+  return (
+    <PageLayout
+      title="페이지 제목"
+      subtitle="페이지 설명"
+      icon={<FileText className="w-5 h-5 text-emerald-600" />}
+      actionButton={actionButton}
+    >
+      <ContentSection title="콘텐츠 섹션" icon={FileText}>
+        {/* 페이지 콘텐츠 */}
+      </ContentSection>
+    </PageLayout>
+  );
+}
+```
+
+## 4. 상태 관리
+
+### 4.1 로컬 상태 관리
+- **useState**: 컴포넌트 내부 상태
+- **useContext**: 전역 상태 (필요시)
+- **상태 구조**: 
+```typescript
+interface AppState {
+  currentView: 'list' | 'detail';
+  selectedContext?: Context;
+  searchQuery: string;
+}
+```
+
+### 4.2 데이터 페칭
+- **API 호출**: 백엔드 FastAPI 엔드포인트 사용
+- **에러 처리**: try-catch 블록과 사용자 친화적 에러 메시지
+- **로딩 상태**: 스켈레톤 UI 또는 스피너 표시
+
+## 5. 반응형 디자인
+
+### 5.1 브레이크포인트
+```css
+/* Tailwind CSS 브레이크포인트 */
+sm: 640px   /* 모바일 가로 */
+md: 768px   /* 태블릿 */
+lg: 1024px  /* 데스크톱 */
+xl: 1280px  /* 대형 데스크톱 */
+```
+
+### 5.2 반응형 컴포넌트
+- **헤더**: 모바일에서 햄버거 메뉴, 데스크톱에서 전체 메뉴
+- **검색바**: 모바일에서 숨김, 데스크톱에서 표시
+- **테이블**: 모바일에서 카드 형태, 데스크톱에서 테이블 형태
+
+### 5.3 모바일 최적화
+- **터치 친화적**: 최소 44px 터치 타겟
+- **스와이프 제스처**: 좌우 스와이프로 페이지 전환
+- **키보드 최적화**: 모바일 키보드 대응
+
+### 5.4 Grid Systems
+```typescript
+// Responsive Grid
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+  {/* Cards */}
+</div>
+
+// Responsive Spacing
+<div className="px-4 md:px-6 lg:px-8">
+  {/* Content */}
+</div>
+```
+
+## 6. 성능 최적화
+
+### 6.1 코드 스플리팅
+- **React.lazy**: 페이지별 지연 로딩
+- **동적 임포트**: 무거운 컴포넌트 지연 로딩
+
+### 6.2 메모이제이션
+- **React.memo**: 불필요한 리렌더링 방지
+- **useMemo**: 계산 비용이 높은 연산
+- **useCallback**: 함수 참조 안정화
+
+### 6.3 이미지 최적화
+- **WebP 포맷**: 지원하는 브라우저에서 사용
+- **지연 로딩**: Intersection Observer API 사용
+- **적절한 크기**: 디바이스별 최적화된 이미지
+
+## 7. 접근성 (Accessibility)
+
+### 7.1 ARIA 라벨
+- **시맨틱 HTML**: 적절한 태그 사용
+- **ARIA 속성**: 스크린 리더 지원
+- **키보드 네비게이션**: Tab 키로 모든 요소 접근 가능
+
+### 7.2 색상 대비
+- **WCAG AA 준수**: 최소 4.5:1 대비율
+- **색맹 고려**: 색상만으로 정보 전달 금지
+
+### 7.3 포커스 관리
+- **포커스 표시**: 명확한 포커스 인디케이터
+- **포커스 트랩**: 모달 내부에서 포커스 순환
+
+## 8. 테스트 전략
+
+### 8.1 단위 테스트
+- **컴포넌트 테스트**: React Testing Library 사용
+- **유틸리티 테스트**: Jest 사용
+- **커버리지**: 최소 80% 목표
+
+### 8.2 통합 테스트
+- **사용자 플로우**: 주요 사용자 시나리오 테스트
+- **API 연동**: 백엔드 API 호출 테스트
+
+### 8.3 E2E 테스트
+- **Playwright**: 크로스 브라우저 테스트
+- **CI/CD 통합**: 자동화된 테스트 실행
+
+## 9. 코드 품질
+
+### 9.1 린팅 규칙
+- **ESLint**: TypeScript + React 규칙
+- **Prettier**: 일관된 코드 포맷팅
+- **Husky**: 커밋 전 자동 린팅
+
+### 9.2 타입 안전성
+- **TypeScript**: 엄격한 타입 체크
+- **인터페이스 정의**: 모든 데이터 구조 타입 정의
+- **제네릭 활용**: 재사용 가능한 타입 정의
+
+### 9.3 에러 바운더리
+- **React Error Boundary**: 예상치 못한 에러 처리
+- **사용자 친화적 에러 메시지**: 기술적 세부사항 숨김
+
+### 9.4 에러 처리
+```typescript
+try {
+  const data = await api.getData();
+  setData(data);
+} catch (error) {
+  console.error('API 호출 실패:', error);
+  setError(error instanceof Error ? error.message : '알 수 없는 오류');
+} finally {
+  setLoading(false);
+}
+```
+
+## 10. 표현 레이어 분리 원칙 (하이라이트/마크업)
+
+- **표현과 데이터의 분리**: API는 순수 데이터만 제공한다. 텍스트 필드에 HTML/스타일/마크업을 삽입하지 않는다. 표시 책임은 전적으로 클라이언트에 있다.
+- **위치 기반 메타데이터 전달**: 서버는 필요한 경우 하이라이트 등 표시를 위한 위치·범위·요약 등 메타데이터만 제공한다. 원문 문자열은 불변으로 유지한다.
+- **안전한 렌더링**: 클라이언트는 사용자 입력/검색어를 사용한 렌더링에서 항상 이스케이프·정화 전략을 적용하며, 신뢰되지 않은 HTML 삽입(`dangerouslySetInnerHTML`)을 사용하지 않는다.
+- **비파괴적 표시**: 문자열 자체를 변형하거나 중첩 태그를 삽입하는 방식이 아니라, 뷰 단계에서 단일 패스로 일관되게 표시한다. 겹침·중복 마킹이 발생하지 않도록 정책을 유지한다.
+
+## 11. 개발 가이드라인
+
+### 11.1 페이지 생성 체크리스트
+
+#### 기본 구조
+- [ ] `PageLayout` 컴포넌트 사용
+- [ ] 적절한 제목과 아이콘 설정
+- [ ] Back Button 포함 (필요시)
+- [ ] 액션 버튼 추가 (필요시)
+
+#### 디자인 시스템 준수
+- [ ] 디자인 시스템 참조 문서 확인
+- [ ] 반응형 디자인 적용
+- [ ] 일관된 간격 및 패딩 사용
+- [ ] 애니메이션 및 전환 효과 적용
+
+#### 접근성
+- [ ] aria-label 추가
+- [ ] 키보드 네비게이션 지원
+- [ ] 적절한 시맨틱 HTML 사용
+- [ ] 색상 대비 확인
+
+### 11.2 컴포넌트 생성 체크리스트
+
+#### 기본 구조
+- [ ] TypeScript 인터페이스 정의
+- [ ] Props 타입 정의
+- [ ] 기본값 설정 (필요시)
+- [ ] children prop 지원 (필요시)
+
+#### 스타일링
+- [ ] 디자인 시스템 참조 문서 확인
+- [ ] 반응형 클래스 적용
+- [ ] 호버 및 포커스 상태 스타일
+- [ ] 전환 애니메이션 적용
+
+#### 접근성
+- [ ] aria-label 또는 aria-labelledby 추가
+- [ ] 키보드 이벤트 처리
+- [ ] 포커스 관리
+- [ ] 스크린 리더 지원
+
+### 11.3 코드 리뷰 체크리스트
+
+#### 기능적 요구사항
+- [ ] 요구사항이 올바르게 구현되었는가?
+- [ ] 에러 케이스가 적절히 처리되었는가?
+- [ ] 성능 이슈가 없는가?
+
+#### 코드 품질
+- [ ] TypeScript 타입이 올바르게 정의되었는가?
+- [ ] 함수와 변수명이 명확한가?
+- [ ] 중복 코드가 없는가?
+- [ ] 적절한 주석이 있는가?
+
+#### 디자인 시스템
+- [ ] 디자인 시스템 참조 문서를 준수하는가?
+- [ ] 반응형 디자인이 적용되었는가?
+- [ ] 접근성이 고려되었는가?
+- [ ] 애니메이션이 부드러운가?
+
+## 참고 자료
+
+- [Context Hub 디자인 레퍼런스 규칙](./contexthub__design_reference_rules.mdc) - 디자인 시스템 상세 가이드
+- [React 공식 문서](https://react.dev) - React 가이드라인
+- [Tailwind CSS](https://tailwindcss.com) - CSS 프레임워크 
+- [docs/design-system.md](./docs/design-system.md) - 디자인 시스템 상세 가이드
+- [docs/development-guidelines.md](./docs/development-guidelines.md) - 개발 가이드라인 상세 문서 
+- [Tailwind CSS](https://tailwindcss.com) - CSS 프레임워크
+- [React 공식 문서](https://react.dev) - React 가이드라인 # 프론트엔드 개발 규칙 (Frontend Development Rules)
+
+## 1. 기본 원칙
+
+### 1.1 단어 명시
+- **Document**: document 라는 단어를 context라는 단어로 치환하여 생각한다
+
+### 1.2 디자인 시스템 참조
+- 디자인 시스템은 별도 문서를 참조: [Context Hub 디자인 레퍼런스 규칙](./contexthub__design_reference_rules.mdc)
+
+## 2. 네비게이션 및 라우팅
+
+### 2.1 메뉴바 구조
+- **위치**: 상단 헤더 내 고정
+- **구성 요소**:
+  - 로고 (왼쪽)
+  - 검색바 (중앙-우측)
+  - 네비게이션 메뉴 (액션 버튼 좌측)
+  - 액션 버튼 (우측)
+
+### 2.2 라우팅 규칙
+- **홈/로고 클릭**: 항상 홈 페이지로 이동
+- **페이지 구조**:
+  - `/` → 홈 페이지 (대략적인 목록 + 히어로 섹션)
+  - `/list` → 전체 목록 페이지 (검색 + 페이지네이션)
+  - `/detail/:id` → 상세 페이지 (context detail)
+  - `/upload` → 컨텍스트 업로드 페이지 (Markdown/Text 지원)
+
+### 2.3 네비게이션 메뉴 항목
+```typescript
+const navigationItems = [
+  { label: 'Libraries', href: '/list' }
+];
+```
+
+## 3. 컴포넌트 아키텍처
+
+### 3.1 컴포넌트 구조
+```
+src/
+├── components/
+│   ├── layout/
+│   │   ├── Header.tsx
+│   │   ├── Footer.tsx
+│   │   ├── Layout.tsx
+│   │   ├── PageLayout.tsx          # 표준 페이지 레이아웃
+│   │   └── ContentSection.tsx      # 콘텐츠 섹션
+│   ├── pages/
+│   │   ├── LibraryList.tsx
+│   │   ├── LibraryDetail.tsx
+│   │   └── SearchResults.tsx
+│   ├── ui/ (컴포넌트)
+│   │   ├── ViewModeToggle.tsx      # 뷰 모드 전환
+│   │   └── ...
+│   └── common/
+│       ├── SearchBar.tsx
+│       ├── ContextCard.tsx
+│       └── LoadingSpinner.tsx
+```
+
+### 3.2 컴포넌트 네이밍 규칙
+- **PascalCase**: 모든 컴포넌트 파일명
+- **기능 기반 네이밍**: `LibraryTable`, `ContextCard`
+- **접미사 사용**: `Header`, `Footer`, `Layout`
+
+### 3.3 Props 인터페이스
+```typescript
+interface ComponentProps {
+  // 필수 props
+  requiredProp: string;
+  // 선택적 props
+  optionalProp?: number;
+  // 이벤트 핸들러
+  onAction?: (data: any) => void;
+  // 스타일링
+  className?: string;
+}
+```
+
+### 3.4 페이지 생성 템플릿
+```typescript
+import { useState, useEffect } from 'react';
+import { FileText, Plus } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { PageLayout } from '../components/layout/PageLayout';
+import { ContentSection } from '../components/layout/ContentSection';
+
+export function NewPage() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // 데이터 로딩 로직
+  }, []);
+
+  const actionButton = (
+    <Button 
+      className="bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 flex items-center gap-2 min-h-[44px]"
+    >
+      <Plus className="w-4 h-4" />
+      새 항목 추가
+    </Button>
+  );
+
+  return (
+    <PageLayout
+      title="페이지 제목"
+      subtitle="페이지 설명"
+      icon={<FileText className="w-5 h-5 text-emerald-600" />}
+      actionButton={actionButton}
+    >
+      <ContentSection title="콘텐츠 섹션" icon={FileText}>
+        {/* 페이지 콘텐츠 */}
+      </ContentSection>
+    </PageLayout>
+  );
+}
+```
+
+## 4. 상태 관리
+
+### 4.1 로컬 상태 관리
+- **useState**: 컴포넌트 내부 상태
+- **useContext**: 전역 상태 (필요시)
+- **상태 구조**: 
+```typescript
+interface AppState {
+  currentView: 'list' | 'detail';
+  selectedContext?: Context;
+  searchQuery: string;
+}
+```
+
+### 4.2 데이터 페칭
+- **API 호출**: 백엔드 FastAPI 엔드포인트 사용
+- **에러 처리**: try-catch 블록과 사용자 친화적 에러 메시지
+- **로딩 상태**: 스켈레톤 UI 또는 스피너 표시
+
+## 5. 반응형 디자인
+
+### 5.1 브레이크포인트
+```css
+/* Tailwind CSS 브레이크포인트 */
+sm: 640px   /* 모바일 가로 */
+md: 768px   /* 태블릿 */
+lg: 1024px  /* 데스크톱 */
+xl: 1280px  /* 대형 데스크톱 */
+```
+
+### 5.2 반응형 컴포넌트
+- **헤더**: 모바일에서 햄버거 메뉴, 데스크톱에서 전체 메뉴
+- **검색바**: 모바일에서 숨김, 데스크톱에서 표시
+- **테이블**: 모바일에서 카드 형태, 데스크톱에서 테이블 형태
+
+### 5.3 모바일 최적화
+- **터치 친화적**: 최소 44px 터치 타겟
+- **스와이프 제스처**: 좌우 스와이프로 페이지 전환
+- **키보드 최적화**: 모바일 키보드 대응
+
+### 5.4 Grid Systems
+```typescript
+// Responsive Grid
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+  {/* Cards */}
+</div>
+
+// Responsive Spacing
+<div className="px-4 md:px-6 lg:px-8">
+  {/* Content */}
+</div>
+```
+
+## 6. 성능 최적화
+
+### 6.1 코드 스플리팅
+- **React.lazy**: 페이지별 지연 로딩
+- **동적 임포트**: 무거운 컴포넌트 지연 로딩
+
+### 6.2 메모이제이션
+- **React.memo**: 불필요한 리렌더링 방지
+- **useMemo**: 계산 비용이 높은 연산
+- **useCallback**: 함수 참조 안정화
+
+### 6.3 이미지 최적화
+- **WebP 포맷**: 지원하는 브라우저에서 사용
+- **지연 로딩**: Intersection Observer API 사용
+- **적절한 크기**: 디바이스별 최적화된 이미지
+
+## 7. 접근성 (Accessibility)
+
+### 7.1 ARIA 라벨
+- **시맨틱 HTML**: 적절한 태그 사용
+- **ARIA 속성**: 스크린 리더 지원
+- **키보드 네비게이션**: Tab 키로 모든 요소 접근 가능
+
+### 7.2 색상 대비
+- **WCAG AA 준수**: 최소 4.5:1 대비율
+- **색맹 고려**: 색상만으로 정보 전달 금지
+
+### 7.3 포커스 관리
+- **포커스 표시**: 명확한 포커스 인디케이터
+- **포커스 트랩**: 모달 내부에서 포커스 순환
+
+## 8. 테스트 전략
+
+### 8.1 단위 테스트
+- **컴포넌트 테스트**: React Testing Library 사용
+- **유틸리티 테스트**: Jest 사용
+- **커버리지**: 최소 80% 목표
+
+### 8.2 통합 테스트
+- **사용자 플로우**: 주요 사용자 시나리오 테스트
+- **API 연동**: 백엔드 API 호출 테스트
+
+### 8.3 E2E 테스트
+- **Playwright**: 크로스 브라우저 테스트
+- **CI/CD 통합**: 자동화된 테스트 실행
+
+## 9. 코드 품질
+
+### 9.1 린팅 규칙
+- **ESLint**: TypeScript + React 규칙
+- **Prettier**: 일관된 코드 포맷팅
+- **Husky**: 커밋 전 자동 린팅
+
+### 9.2 타입 안전성
+- **TypeScript**: 엄격한 타입 체크
+- **인터페이스 정의**: 모든 데이터 구조 타입 정의
+- **제네릭 활용**: 재사용 가능한 타입 정의
+
+### 9.3 에러 바운더리
+- **React Error Boundary**: 예상치 못한 에러 처리
+- **사용자 친화적 에러 메시지**: 기술적 세부사항 숨김
+
+### 9.4 에러 처리
+```typescript
+try {
+  const data = await api.getData();
+  setData(data);
+} catch (error) {
+  console.error('API 호출 실패:', error);
+  setError(error instanceof Error ? error.message : '알 수 없는 오류');
+} finally {
+  setLoading(false);
+}
+```
+
+## 10. 표현 레이어 분리 원칙 (하이라이트/마크업)
+
+- **표현과 데이터의 분리**: API는 순수 데이터만 제공한다. 텍스트 필드에 HTML/스타일/마크업을 삽입하지 않는다. 표시 책임은 전적으로 클라이언트에 있다.
+- **위치 기반 메타데이터 전달**: 서버는 필요한 경우 하이라이트 등 표시를 위한 위치·범위·요약 등 메타데이터만 제공한다. 원문 문자열은 불변으로 유지한다.
+- **안전한 렌더링**: 클라이언트는 사용자 입력/검색어를 사용한 렌더링에서 항상 이스케이프·정화 전략을 적용하며, 신뢰되지 않은 HTML 삽입(`dangerouslySetInnerHTML`)을 사용하지 않는다.
+- **비파괴적 표시**: 문자열 자체를 변형하거나 중첩 태그를 삽입하는 방식이 아니라, 뷰 단계에서 단일 패스로 일관되게 표시한다. 겹침·중복 마킹이 발생하지 않도록 정책을 유지한다.
+
+## 11. 개발 가이드라인
+
+### 11.1 페이지 생성 체크리스트
+
+#### 기본 구조
+- [ ] `PageLayout` 컴포넌트 사용
+- [ ] 적절한 제목과 아이콘 설정
+- [ ] Back Button 포함 (필요시)
+- [ ] 액션 버튼 추가 (필요시)
+
+#### 디자인 시스템 준수
+- [ ] 디자인 시스템 참조 문서 확인
+- [ ] 반응형 디자인 적용
+- [ ] 일관된 간격 및 패딩 사용
+- [ ] 애니메이션 및 전환 효과 적용
+
+#### 접근성
+- [ ] aria-label 추가
+- [ ] 키보드 네비게이션 지원
+- [ ] 적절한 시맨틱 HTML 사용
+- [ ] 색상 대비 확인
+
+### 11.2 컴포넌트 생성 체크리스트
+
+#### 기본 구조
+- [ ] TypeScript 인터페이스 정의
+- [ ] Props 타입 정의
+- [ ] 기본값 설정 (필요시)
+- [ ] children prop 지원 (필요시)
+
+#### 스타일링
+- [ ] 디자인 시스템 참조 문서 확인
+- [ ] 반응형 클래스 적용
+- [ ] 호버 및 포커스 상태 스타일
+- [ ] 전환 애니메이션 적용
+
+#### 접근성
+- [ ] aria-label 또는 aria-labelledby 추가
+- [ ] 키보드 이벤트 처리
+- [ ] 포커스 관리
+- [ ] 스크린 리더 지원
+
+### 11.3 코드 리뷰 체크리스트
+
+#### 기능적 요구사항
+- [ ] 요구사항이 올바르게 구현되었는가?
+- [ ] 에러 케이스가 적절히 처리되었는가?
+- [ ] 성능 이슈가 없는가?
+
+#### 코드 품질
+- [ ] TypeScript 타입이 올바르게 정의되었는가?
+- [ ] 함수와 변수명이 명확한가?
+- [ ] 중복 코드가 없는가?
+- [ ] 적절한 주석이 있는가?
+
+#### 디자인 시스템
+- [ ] 디자인 시스템 참조 문서를 준수하는가?
+- [ ] 반응형 디자인이 적용되었는가?
+- [ ] 접근성이 고려되었는가?
+- [ ] 애니메이션이 부드러운가?
+
+## 참고 자료
+
+- [Context Hub 디자인 레퍼런스 규칙](./contexthub__design_reference_rules.mdc) - 디자인 시스템 상세 가이드
+- [React 공식 문서](https://react.dev) - React 가이드라인
+- [Tailwind CSS](https://tailwindcss.com) - CSS 프레임워크 
+- [docs/design-system.md](./docs/design-system.md) - 디자인 시스템 상세 가이드
+- [docs/development-guidelines.md](./docs/development-guidelines.md) - 개발 가이드라인 상세 문서 
+- [Tailwind CSS](https://tailwindcss.com) - CSS 프레임워크
+- [React 공식 문서](https://react.dev) - React 가이드라인 

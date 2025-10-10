@@ -1,0 +1,530 @@
+---
+description: 'Context Hub 버그 수정 및 개선 작업 워크플로우 가이드'
+alwaysApply: false
+---
+
+# Context Hub Fix 작업 워크플로우
+
+## 📋 개요
+
+Context Hub에서 버그 수정이나 기능 개선 작업을 진행할 때 따라야 하는 표준 워크플로우입니다. 일관성 있는 작업 프로세스를 통해 품질을 보장하고 협업 효율성을 높입니다.
+
+## 🚀 Fix 작업 단계별 가이드
+
+### 📋 작업 시작 전 확인
+
+먼저 해당 문제에 대한 GitHub 이슈가 이미 존재하는지 확인합니다:
+
+```bash
+# 키워드로 이슈 검색
+gh issue list --search "markdown editor" --state=open
+gh issue list --label="bug" --state=open
+
+# 특정 이슈 상세 확인
+gh issue view [이슈번호]
+```
+
+**두 가지 시나리오:**
+
+- **Case A**: 새로운 문제 발견 → 0단계(계획) → 1단계(이슈 생성) → 2단계(브랜치)
+- **Case B**: 기존 이슈 존재 → 0단계(이슈 기반 계획) → 2단계(브랜치)
+
+### 0️⃣ 작업 계획 수립
+
+#### Case A: 새로운 문제 - 계획 문서 작성
+
+```bash
+# .local/ 디렉토리에 작업 계획 문서 작성
+# 파일명 형식: task_fix_{문제명}.md
+vim .local/task_fix_markdown_editor.md
+```
+
+**필수 포함 내용:**
+
+- **문제 설명**: 현재 발생하고 있는 문제 상세 설명
+- **재현 단계**: 문제를 재현하는 구체적인 단계
+- **예상 동작**: 수정 후 기대되는 동작
+- **실제 동작**: 현재 잘못된 동작
+- **기술적 분석**: 가능한 원인 및 관련 컴포넌트
+- **해결 방안**: 구체적인 수정 방법 제안
+- **완료 조건**: 수정 완료를 판단할 기준
+
+**GitHub 이슈 템플릿 형식 사용:**
+
+```markdown
+# [문제 제목]
+
+## 📋 문제 설명 (Problem Description)
+
+## 🔄 재현 단계 (Steps to Reproduce)
+
+## ✅ 예상 동작 (Expected Behavior)
+
+## ❌ 실제 동작 (Actual Behavior)
+
+## 🔧 기술적 분석 (Technical Analysis)
+
+## 💡 제안 해결 방안 (Proposed Solutions)
+
+## 🎯 우선순위 (Priority)
+
+## 🏷️ 라벨 (Labels)
+
+## ✅ 완료 조건 (Definition of Done)
+```
+
+#### Case B: 기존 이슈 존재 - 이슈 기반 계획
+
+기존 이슈를 분석하여 작업 계획을 수립합니다:
+
+```bash
+# 이슈 상세 내용 확인
+gh issue view [이슈번호]
+
+# 이슈의 코멘트와 업데이트 확인
+gh issue view [이슈번호] --comments
+
+# 관련 PR이나 브랜치 확인
+gh pr list --search "이슈번호"
+```
+
+**계획 문서 작성:**
+
+```bash
+# 기존 이슈 기반 계획 문서
+# 파일명: task_issue_{이슈번호}_{간단한_설명}.md
+vim .local/task_issue_67_markdown_editor.md
+```
+
+**필수 포함 내용:**
+
+- **이슈 요약**: 기존 이슈의 핵심 내용 정리
+- **추가 분석**: 이슈에서 누락된 기술적 분석
+- **구현 방법**: 구체적인 해결 방법 계획
+- **작업 범위**: 수정할 파일 및 컴포넌트 목록
+- **테스트 계획**: 검증 방법 및 시나리오
+
+**이슈 업데이트:**
+
+```bash
+# 작업 시작 알림 (선택사항)
+gh issue comment [이슈번호] --body "작업을 시작합니다.
+
+**작업 계획:**
+- [ ] 문제 원인 분석
+- [ ] 코드 수정
+- [ ] 테스트 추가
+- [ ] 검증
+
+예상 완료: [날짜]"
+```
+
+### 1️⃣ GitHub 이슈 생성 (Case A만 해당)
+
+#### gh CLI 사용하여 이슈 생성
+
+```bash
+gh issue create \
+  --title "🐛 [문제 요약]" \
+  --body-file .local/task_fix_{문제명}.md \
+  --label "bug,frontend,{관련_컴포넌트}"
+```
+
+**라벨 가이드:**
+
+- `bug`: 버그 수정
+- `enhancement`: 기능 개선
+
+### 2️⃣ 브랜치 생성 및 전환
+
+#### 브랜치 명명 규칙
+
+```bash
+# Case A: 새로운 문제
+git checkout -b fix_{문제명}
+git checkout -b fix_markdown_editor
+
+# Case B: 기존 이슈 (이슈번호 포함 권장)
+git checkout -b fix_issue_{이슈번호}_{간단한_설명}
+git checkout -b fix_issue_67_markdown_editor
+git checkout -b fix_issue_123_search_performance
+```
+
+**브랜치명 가이드:**
+
+- `fix_`: 버그 수정용 브랜치
+- `feature_`: 새 기능 추가용 브랜치
+- `hotfix_`: 긴급 수정용 브랜치
+- `refactor_`: 리팩토링용 브랜치
+
+### 3️⃣ 코드 작업 진행
+
+#### TODO 관리 활용
+
+```typescript
+// todo_write 도구로 작업 추적
+todo_write({
+  merge: false,
+  todos: [
+    { id: 'fix-1', content: '문제 원인 파악', status: 'in_progress' },
+    { id: 'fix-2', content: '코드 수정', status: 'pending' },
+    { id: 'fix-3', content: '테스트 작성', status: 'pending' },
+    { id: 'fix-4', content: '검증', status: 'pending' },
+  ],
+});
+```
+
+#### 코드 수정 가이드
+
+1. **문제 원인 파악**
+   - 관련 컴포넌트 분석: `codebase_search`, `grep` 활용
+   - 에러 메시지 추적: 로그 및 브라우저 콘솔 확인
+2. **수정 구현**
+   - 최소한의 변경으로 문제 해결
+   - 기존 기능에 영향 없도록 주의
+   - 타입 안전성 및 에러 처리 고려
+
+3. **테스트 작성/수정**
+   - E2E 테스트 업데이트 ([tests/e2e/](mdc:apps/frontend/tests/e2e/))
+   - 기존 테스트가 여전히 통과하는지 확인
+   - 새로운 시나리오에 대한 테스트 추가
+
+#### 파일별 수정 가이드
+
+**프론트엔드 컴포넌트** ([apps/frontend/src/](mdc:apps/frontend/src/)):
+
+- React 컴포넌트: TypeScript 엄격 모드 준수
+- 스타일: Context Hub 디자인 시스템 활용 ([.cursor/rules/contexthub\_\_frontend_rules.mdc](mdc:.cursor/rules/contexthub__frontend_rules.mdc))
+- 상태 관리: 필요시 Context API 활용
+
+**백엔드 API** ([apps/backend/app/](mdc:apps/backend/app/)):
+
+- FastAPI 라우터: 빈 문자열 경로 사용 ([.cursor/rules/contexthub\_\_system_rule.mdc](mdc:.cursor/rules/contexthub__system_rule.mdc))
+- 데이터베이스: SQLAlchemy 모델 및 CRUD 패턴
+- 에러 처리: 표준 HTTP 상태 코드 사용
+
+### 4️⃣ 사용자 확인 및 검증
+
+#### ⚠️ 필수 사용자 확인 절차
+
+**커밋 전 반드시 사용자에게 확인 요청:**
+
+```markdown
+## 🔍 작업 완료 확인
+
+작업이 완료되었습니다. 커밋 전에 다음 사항들을 확인해 주세요:
+
+### ✅ 기능 검증
+
+- [ ] 브라우저에서 실제 동작 확인
+- [ ] 수정된 UI/기능이 올바르게 작동하는지 테스트
+- [ ] 기존 기능에 영향이 없는지 확인
+
+### ✅ 데이터 검증
+
+- [ ] 실제 데이터와 표시 형식이 일치하는지 확인
+- [ ] 빈 데이터나 예외 상황이 적절히 처리되는지 확인
+- [ ] 모든 필드가 올바르게 렌더링되는지 확인
+
+### ✅ 코드 품질
+
+- [ ] 에러나 경고 메시지가 없는지 확인
+- [ ] 테스트가 정상 통과하는지 확인
+- [ ] 불필요한 코드나 주석이 없는지 확인
+
+**확인이 완료되면 "커밋 진행해줘" 또는 "PR 생성해줘"라고 말씀해 주세요.**
+**문제가 발견되면 구체적인 수정 사항을 알려주세요.**
+```
+
+#### 중요한 확인 포인트
+
+1. **실제 데이터 검증**: 실제 서비스의 데이터 형식과 일치하는지 확인
+2. **UI/UX 검증**: 사용자가 실제로 사용할 때 문제없는지 확인
+3. **에러 처리**: 예외 상황이나 빈 데이터에 대한 적절한 처리
+4. **성능 영향**: 변경사항이 성능에 미치는 영향 확인
+
+### 5️⃣ 커밋 및 PR 생성
+
+#### 커밋 메시지 규칙
+
+```bash
+# 커밋 메시지 형식
+git commit -m "fix: [문제 요약]
+
+- 구체적인 수정 내용 1
+- 구체적인 수정 내용 2
+- 관련 테스트 추가/수정
+
+Closes #[이슈번호]"
+```
+
+**커밋 타입:**
+
+- `fix:` - 버그 수정
+- `feat:` - 새 기능
+- `refactor:` - 리팩토링
+- `test:` - 테스트 추가/수정
+- `docs:` - 문서 업데이트
+
+#### Pull Request 생성
+
+```bash
+# PR 설명 파일 작성 (선택사항)
+# .local/pr_description.md
+
+# GitHub CLI로 PR 생성
+gh pr create \
+  --title "Fix: [수정 내용 요약]" \
+  --body-file .local/pr_description.md
+# 또는 인라인으로
+gh pr create \
+  --title "Fix: [수정 내용 요약]" \
+  --body "## 개요
+수정 내용 설명
+
+## 변경사항
+- 변경사항 1
+- 변경사항 2
+
+Closes #[이슈번호]"
+
+# Case B: 기존 이슈 연결
+gh pr create \
+  --title "Fix: [이슈 제목과 연관된 수정 내용]" \
+  --body "Closes #[이슈번호]
+
+## 개요
+[기존 이슈 #번호]에서 제기된 문제를 해결합니다.
+
+## 변경사항
+- 구체적인 수정 내용
+
+## 테스트
+- 검증 방법"
+```
+
+**PR 템플릿 요소:**
+
+- **개요**: 문제 및 해결책 요약
+- **관련 이슈**: `Closes #[번호]`로 이슈 연결
+- **변경사항**: 구체적인 수정 내용
+- **테스트**: 테스트 시나리오 및 결과
+- **영향 범위**: 변경이 미치는 영향 분석
+- **검토 포인트**: 리뷰어가 확인해야 할 사항
+
+## 🔍 품질 보증 체크리스트
+
+### 코드 품질
+
+- [ ] TypeScript 타입 에러 없음
+- [ ] ESLint 경고 해결
+- [ ] 기존 테스트 통과
+- [ ] 새로운 테스트 추가 (필요시)
+
+### 기능 검증
+
+- [ ] 문제 상황 재현 후 수정 확인
+- [ ] 기존 기능에 영향 없음
+- [ ] 다양한 브라우저에서 테스트 (프론트엔드)
+- [ ] API 엔드포인트 정상 동작 (백엔드)
+
+### 문서화
+
+- [ ] 코드 주석 적절히 추가
+- [ ] README 업데이트 (필요시)
+- [ ] GitHub 이슈 상태 업데이트
+
+## 🚨 주의사항
+
+### 금지 사항
+
+- **직접 main 브랜치에 커밋 금지**
+- **테스트 없는 수정 금지**
+- **대규모 리팩토링과 버그 수정 동시 진행 금지**
+- **다른 팀원과 상의 없는 Breaking Change 금지**
+
+### 권장 사항
+
+- **작은 단위로 커밋** - 논리적 변경 단위별 분리
+- **명확한 커밋 메시지** - 변경 이유와 내용 명시
+- **충분한 테스트** - 수정 사항에 대한 검증 강화
+- **코드 리뷰 적극 참여** - 팀 차원의 품질 개선
+
+## 💬 AI 작업 요청 프롬프트 예시
+
+### Case A: 새로운 문제 발견 시 프롬프트
+
+```
+[문제 설명]을 해결해줘.
+
+**문제 상황:**
+- [구체적인 문제 설명]
+- [재현 단계]
+- [예상 동작 vs 실제 동작]
+
+**요청 사항:**
+Context Hub Fix 워크플로우를 따라서 작업해줘:
+1. 이슈 및 작업 계획 수립 (GitHub 이슈 템플릿 형식)
+2. GitHub 이슈 생성
+3. 브랜치 생성 및 코드 수정
+4. 테스트 작성/업데이트
+5. 사용자 확인 및 검증
+6. PR 생성
+
+관련 컴포넌트: [예상되는 파일/컴포넌트]
+```
+
+**실제 예시:**
+
+```
+마크다운 에디터에서 헤더 없는 일반 텍스트를 입력하면 "Not a Markdown Document" 오류가 표시되는 문제를 해결해줘.
+
+**문제 상황:**
+- 헤더(#) 없는 일반 텍스트 입력 시 오류 메시지 표시
+- 유효한 마크다운임에도 프리뷰가 작동하지 않음
+- 사용자 경험 저하
+
+**요청 사항:**
+Context Hub Fix 워크플로우를 따라서 작업해줘:
+1. GitHub 이슈 템플릿 형식으로 계획 수립
+2. 이슈 생성
+3. 코드 수정 및 테스트
+4. 사용자 확인
+5. PR 생성
+
+관련 컴포넌트: MarkdownViewer, ContextDetailPage
+```
+
+### Case B: 기존 이슈 기반 작업 요청 프롬프트
+
+```
+GitHub 이슈 #[번호]를 해결해줘.
+
+**요청 사항:**
+Context Hub Fix 워크플로우 Case B를 따라서:
+1. 기존 이슈 #[번호] 분석
+2. 이슈 기반 작업 계획 수립
+3. 브랜치 생성 (fix_issue_[번호]_[설명])
+4. 코드 수정 및 테스트
+5. 사용자 확인 및 검증
+6. PR 생성 시 이슈 자동 연결
+
+**추가 요구사항:** [있다면 명시]
+```
+
+**실제 예시:**
+
+```
+GitHub 이슈 #67을 해결해줘.
+
+**요청 사항:**
+Context Hub Fix 워크플로우 Case B를 따라서:
+1. 이슈 #67 분석 및 계획 수립
+2. fix_issue_67_markdown_editor 브랜치 생성
+3. 마크다운 검증 로직 수정
+4. E2E 테스트 업데이트
+5. 사용자 확인
+6. Closes #67로 PR 연결
+
+**추가 요구사항:** CommonMark 명세 준수하여 일반 텍스트도 유효한 마크다운으로 처리
+```
+
+### 🎯 프롬프트 작성 팁
+
+#### 필수 포함 요소
+
+- **명확한 문제 설명**: 구체적인 상황과 재현 방법
+- **워크플로우 언급**: "Context Hub Fix 워크플로우를 따라서"
+- **케이스 구분**: Case A (새 문제) 또는 Case B (기존 이슈)
+- **관련 컴포넌트**: 예상되는 수정 대상
+
+#### 선택적 포함 요소
+
+- **우선순위**: 긴급도나 중요도
+- **제약사항**: 특정 접근 방법이나 기술적 제약
+- **테스트 요구사항**: 특별한 검증 방법
+- **참고 자료**: 관련 문서나 이슈
+
+#### 효과적인 프롬프트 패턴
+
+**🔍 문제 분석 요청:**
+
+```
+[문제]를 분석하고 Context Hub Fix 워크플로우로 해결해줘.
+먼저 관련 컴포넌트를 찾고 문제 원인을 파악한 후 계획을 세워줘.
+```
+
+**⚡ 빠른 수정 요청:**
+
+```
+이슈 #[번호] 빠르게 해결해줘.
+Fix 워크플로우 Case B 적용해서 최소한의 변경으로 문제만 해결하고 싶어.
+```
+
+**🧪 테스트 중심 요청:**
+
+```
+[문제]를 TDD 방식으로 해결해줘.
+Fix 워크플로우 따라서 테스트 먼저 작성하고 코드 수정해줘.
+```
+
+**📚 학습 중심 요청:**
+
+```
+[문제] 해결하면서 단계별로 설명해줘.
+워크플로우 각 단계에서 왜 그렇게 하는지 이유도 알려줘.
+```
+
+## 🔍 실제 적용 사례
+
+### Case A 예시: 새로운 문제 발견
+
+```bash
+# 0단계: 계획 문서 작성
+vim .local/task_fix_markdown_editor.md
+
+# 1단계: 이슈 생성
+gh issue create --title "🐛 마크다운 에디터에서 헤더 없는 텍스트 인식 문제" --body-file .local/task_fix_markdown_editor.md
+
+# 2단계: 브랜치 생성
+git checkout -b fix_markdown_editor
+
+# 3단계: 코드 작업 진행
+# 4단계: 테스트 작성/수정
+# 5단계: 사용자 확인 요청
+```
+
+### Case B 예시: 기존 이슈 #67 작업
+
+```bash
+# 작업 전 이슈 확인
+gh issue view 67
+
+# 0단계: 이슈 기반 계획 수립
+vim .local/task_issue_67_markdown_editor.md
+
+# 작업 시작 알림 (선택사항)
+gh issue comment 67 --body "이슈 #67 작업을 시작합니다."
+
+# 2단계: 브랜치 생성 (이슈번호 포함)
+git checkout -b fix_issue_67_markdown_editor
+
+# 3단계: 코드 작업 진행
+# 4단계: 테스트 작성/수정
+# 5단계: 사용자 확인 요청
+# 6단계: PR 생성 시 이슈 자동 연결
+gh pr create --title "Fix: 헤더 없는 일반 텍스트를 마크다운으로 인식하도록 개선" --body "Closes #67"
+```
+
+## 📚 참고 자료
+
+- [Git 브랜치 전략](https://nvie.com/posts/a-successful-git-branching-model/)
+- [Conventional Commits](https://www.conventionalcommits.org/)
+- [GitHub CLI 가이드](https://cli.github.com/)
+- [Context Hub 프론트엔드 가이드](.cursor/rules/contexthub__frontend_rules.mdc)
+- [Context Hub 시스템 규칙](.cursor/rules/contexthub__system_rule.mdc)
+
+---
+
+**마지막 업데이트**: 2024년 1월  
+**적용 범위**: 모든 Context Hub fix 작업

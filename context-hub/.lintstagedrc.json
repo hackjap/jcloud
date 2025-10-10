@@ -1,0 +1,13 @@
+{
+  "**/*.{ts,tsx,js,jsx}": [
+    "eslint --fix",
+    "prettier --write"
+  ],
+  "**/*.{md,json}": [
+    "prettier --write"
+  ],
+  "apps/backend/**/*.py": [
+    "cd apps/backend && uv run black --check",
+    "cd apps/backend && uv run ruff check"
+  ]
+} 

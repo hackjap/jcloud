@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: context-hub-docs
+  namespace: context-hub
+  labels:
+    app: context-hub-docs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: context-hub-docs
+  template:
+    metadata:
+      labels:
+        app: context-hub-docs
+    spec:
+      containers:
+        - name: context-hub-docs
+          # Replace with your built docs image that serves static files on port 80
+          image: harbor.dev.trb.com/library/context-hub-docs:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          # resources:
+          # requests:
+          #   cpu: '50m'
+          #   memory: '64Mi'
+          # limits:
+          #   cpu: '200m'
+          #   memory: '256Mi'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: context-hub-docs-service
+  namespace: context-hub
+  labels:
+    app: context-hub-docs
+spec:
+  selector:
+    app: context-hub-docs
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+      protocol: TCP

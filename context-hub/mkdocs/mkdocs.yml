@@ -1,0 +1,83 @@
+site_name: Context-Hub 사용자 가이드
+site_url: https://context-hub.trb.com/external-docs/
+dev_addr: 0.0.0.0:4000
+theme:
+  name: material
+  palette:
+    # Palette toggle for light mode
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    # Palette toggle for dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+  icon:
+    repo: fontawesome/brands/git-alt
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - 홈: index.md
+  - 시작하기:
+      - 빠른 시작: getting-started/index.md
+      - 웹 서비스 시작: getting-started/web-service-guide.md
+  - 컨텍스트:
+      - 컨텍스트란?: context/overview.md
+      - Context Hub에서의 컨텍스트: context/content-management.md
+      # - 활용 사례 및 사용 방법: context/information-architecture.md
+  - MCP:
+      - MCP 란?: mcp/overview.md
+      - Context Hub MCP 도구: mcp/context-hub-mcp.md
+      - 활용 사례 및 사용법: mcp/usage-examples.md
+      # - Context7: mcp/context7.md
+      # - Playwright Browser: mcp/playwright.md
+      # - 통합 가이드: mcp/integration.md
+      # - 고급 사용법: mcp/advanced.md
+  # - 활용사례:
+  #     - 사례 개요: use-cases/index.md
+  #     - 문서 사이트 구축: use-cases/documentation.md
+  #     - API 문서화: use-cases/api-docs.md
+  #     - 블로그 제작: use-cases/blog.md
+  #     - 팀 협업: use-cases/collaboration.md
+  #     - 모범 사례: use-cases/best-practices.md
+  # - 참조:
+  #     - 참조 개요: reference/index.md
+  #     - 구성 옵션: reference/config.md
+  #     - 명령어: reference/commands.md
+  #     - 플러그인: reference/plugins.md
+  #     - 예제 모음: reference/examples.md
+  #     - 문제 해결: reference/troubleshooting.md

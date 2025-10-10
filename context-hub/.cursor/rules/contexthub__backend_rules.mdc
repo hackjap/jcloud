@@ -1,0 +1,53 @@
+---
+alwaysApply: false
+---
+## Backend FastAPI Router 규칙 (trailing-slash 제거, 빈 경로만 사용)
+
+- 반드시 메인 앱에서 Starlette 자동 리다이렉트를 비활성화한다.
+  - [apps/backend/app/main.py](mdc:apps/backend/app/main.py)
+  - 설정: `FastAPI(..., redirect_slashes=False)`
+
+- 컬렉션 루트 경로는 항상 빈 문자열 `\"\"`만 사용한다. 슬래시 경로 `\"/\"`는 등록하지 않는다.
+  - 이유: `FastAPI(redirect_slashes=False)`를 사용하므로 비정확한 경로는 404가 되는 것이 의도이며, 프론트/클라이언트는 표준 경로로 호출해야 함
+  - 예시(템플릿):
+
+    ```python
+    from fastapi import APIRouter, Depends, status
+
+    router = APIRouter()
+
+    # List
+    @router.get("", response_model=list[ModelDto])
+    def list_items(...): ...
+
+    # Create
+    @router.post("", response_model=ModelDto, status_code=status.HTTP_201_CREATED)
+    def create_item(...): ...
+    ```
+
+- 프리픽스 사용 시에도 동일 규칙 적용
+  - `app.include_router(router, prefix="/api/v1/resources")`일 때
+    - `@router.get("")` → `/api/v1/resources`
+
+- 아이템·서브리소스 경로는 명시적 세그먼트만 사용한다
+  - 예시:
+
+    ```python
+    @router.get("/{resource_id}", response_model=ModelDto)
+    def get_item(...): ...
+
+    @router.get("/{resource_id}/relations", response_model=list[RelationDto])
+    def list_relations(...): ...
+    ```
+
+- 테스트 규칙(권장)
+  - 슬래시 없는 표준 경로만 성공해야 하며, 슬래시 경로는 404여야 한다.
+    ```python
+    def should_accept_only_non_trailing_slash(client):
+        assert client.get("/api/v1/resources").status_code < 400
+        assert client.get("/api/v1/resources/").status_code == 404
+    ```
+
+- 금지사항
+  - 루트를 `\"/\"`로 등록하지 말 것(모든 컬렉션 루트는 `""`만 허용)
+  - Starlette 자동 리다이렉트에 의존하지 말 것(프로덕션 프록시/Ingress와 함께 혼합 콘텐츠/스킴 오류 유발 가능)

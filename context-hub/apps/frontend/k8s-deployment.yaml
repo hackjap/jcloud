@@ -1,0 +1,109 @@
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: context-hub-frontend
+  namespace: context-hub
+  labels:
+    app: context-hub-frontend
+    component: frontend
+    app.kubernetes.io/name: context-hub-frontend
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: context-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: context-hub-frontend
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: context-hub-frontend
+        component: frontend
+        app.kubernetes.io/name: context-hub-frontend
+        app.kubernetes.io/component: frontend
+        app.kubernetes.io/part-of: context-hub
+    spec:
+      nodeName: trb-dev-master-3
+      containers:
+        - name: frontend
+          image: harbor.dev.trb.com/library/context-hub-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              name: http
+              protocol: TCP
+      restartPolicy: Always
+
+---
+# Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: context-hub-frontend-service
+  namespace: context-hub
+  labels:
+    app: context-hub-frontend
+    component: frontend
+    app.kubernetes.io/name: context-hub-frontend
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: context-hub
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+      name: http
+  selector:
+    app: context-hub-frontend
+    component: frontend
+
+---
+# Ingress
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: context-hub-frontend-ingress
+  namespace: context-hub
+  labels:
+    app: context-hub-frontend
+    app.kubernetes.io/name: context-hub-frontend
+  annotations:
+    # NGINX Ingress Controller 설정
+    # rewrite-target 제거: /api 경로가 그대로 백엔드로 전달되도록 함
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: context-hub.dev.trb.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: context-hub-frontend-service
+                port:
+                  number: 80
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: context-hub-backend-service
+                port:
+                  number: 8000
+          - path: /external-docs
+            pathType: Prefix
+            backend:
+              service:
+                name: context-hub-docs-service
+                port:
+                  number: 8000
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: context-hub-mcp-http-service
+                port:
+                  number: 80

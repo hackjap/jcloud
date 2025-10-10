@@ -138,3 +138,22 @@ charts/*/requirements.lock
 # ArgoCD
 *.diff
 *.patch
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Large binary files
+*.pkg
+*.dylib
+istioctl
+terraform-provider-*

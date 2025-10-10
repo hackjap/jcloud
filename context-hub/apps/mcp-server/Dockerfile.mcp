@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Create non-root user
+RUN groupadd -r appuser && useradd -r -g appuser -m appuser
+
+# Install minimal network/debug utilities
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl net-tools && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install uv (fast Python package installer)
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+# Install only required dependencies for HTTP MCP server
+RUN uv pip install --system --no-cache fastapi uvicorn httpx python-dotenv
+
+# Copy HTTP MCP server entrypoint
+COPY apps/mcp-server/mcp_server_http.py /app/mcp_server_http.py
+
+USER appuser
+
+# Base URL is provided via environment variables (no trailing path)
+ENV FASTAPI_BASE_URL=http://172.10.60.87:30513
+ENV CONTEXT_HUB_BASE_URL=http://context-hub.dev.trb.com
+
+CMD ["python", "/app/mcp_server_http.py", "--host", "0.0.0.0", "--port", "8003"]
+
+# Build:
+# docker build -f apps/mcp-server/Dockerfile.http -t harbor.trb.com/library/context-hub-mcp-http:latest .
+# Run:
+# docker run -i --rm \
+#   -e FASTAPI_BASE_URL=http://172.10.60.87:30513 \
+#   -e CONTEXT_HUB_BASE_URL=http://context-hub.dev.trb.com \
+#   -p 8003:8003 \
+#   harbor.trb.com/library/context-hub-mcp-http:latest
+
+
