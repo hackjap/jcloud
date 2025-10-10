@@ -1,0 +1,88 @@
+apiVersion: template.openshift.io/v1
+kind: TemplateInstance
+metadata:
+  name: mariadb-deployment-instance
+spec:
+  template:
+    metadata:
+      name: mariadb-deployment-template
+    objects:
+      - apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: ${NAME}-deployment
+        spec:
+          replicas: 1
+          selector:
+            matchLabels:
+              app: ${NAME}
+          template:
+            metadata:
+              labels:
+                app: ${NAME}
+            spec:
+              containers:
+                - name: mariadb
+                  image: ${IMAGE}
+                  env:
+                    - name: MYSQL_ROOT_PASSWORD
+                      value: ${MYSQL_ROOT_PASSWORD}
+                  ports:
+                    - containerPort: 3306
+                  volumeMounts:
+                    - name: mariadb-storage
+                      mountPath: /var/lib/mysql
+              volumes:
+                - name: mariadb-storage
+                  persistentVolumeClaim:
+                    claimName: ${NAME}-pvc
+      - apiVersion: v1
+        kind: Service
+        metadata:
+          name: ${NAME}-service
+        spec:
+          selector:
+            app: ${NAME}
+          ports:
+            - protocol: TCP
+              port:  3306
+              targetPort: 3306
+      - apiVersion: route.openshift.io/v1
+        kind: Route
+        metadata:
+          name: ${NAME}-route
+        spec:
+          path: /
+          to:
+            kind: Service
+            name: ${NAME}-service
+          port:
+            targetPort: 3306
+      - apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: ${NAME}-pvc
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: ${MYSQL_STORAGE_REQUSET}
+          storageClassName: nfs-client
+          volumeMode: Filesystem
+    parameters:
+      - name: NAME
+        description: Name of the application
+        value: mariadb-template
+      - name: IMAGE
+        description: IMAGE of the application
+        value: mariadb:10.7
+      - name: MYSQL_ROOT_PASSWORD
+        description: MYSQL_ROOT_PASSWORD
+        value: cloud1234
+      - name: MYSQL_STORAGE_REQUSET
+        description: MYSQL_STORAGE_REQUSET
+        value: 4Gi
+
+
+ 

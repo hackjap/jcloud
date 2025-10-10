@@ -1,0 +1,33 @@
+global:
+  enabled: true
+  tlsDisable: true  # Disable TLS for demo purposes
+
+server:
+  image:
+    repository: "hashicorp/vault"
+    tag: "1.19.0"
+  standalone:
+    enabled: true
+    replicas: 1
+    config: |
+      ui = true
+
+      listener "tcp" {
+        address = "[::]:8200"
+        cluster_address = "[::]:8201"
+        tls_disable = 1
+      }
+
+      storage "file" {
+        path = "/vault/data"
+      }
+
+  service:
+    enabled: true
+    type: NodePort
+    port: 8200
+    targetPort: 8200
+    nodePort: 30000   # 🔥 Kind에서 열어둔 포트 중 하나 사용
+
+injector:
+  enabled: true

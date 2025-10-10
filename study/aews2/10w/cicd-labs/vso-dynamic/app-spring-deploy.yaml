@@ -1,0 +1,65 @@
+---
+# app-spring-deploy.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaultdemo
+  namespace: demo-ns
+  labels:
+    app: vaultdemo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vaultdemo
+  template:
+    metadata:
+      labels:
+        app: vaultdemo
+    spec:
+      volumes:
+        - name: secrets
+          secret:
+            secretName: "vso-db-demo"
+      containers:
+        - name: vaultdemo
+          image: hyungwookhub/vso-spring-demo:v5
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: "vso-db-demo"
+                  key: password
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: "vso-db-demo"
+                  key: username
+            - name: DB_HOST
+              value: "postgres-postgresql.postgres.svc.cluster.local"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "postgres"
+          ports:
+            - containerPort: 8088
+          volumeMounts:
+            - name: secrets
+              mountPath: /etc/secrets
+              readOnly: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vaultdemo
+  namespace: demo-ns
+spec:
+  ports:
+    - name: vaultdemo
+      port: 8088         
+      targetPort: 8088 
+      nodePort: 30003
+  selector:
+    app: vaultdemo
+  type: NodePort

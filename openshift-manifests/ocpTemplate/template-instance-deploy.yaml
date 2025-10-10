@@ -1,0 +1,68 @@
+apiVersion: template.openshift.io/v1
+kind: TemplateInstance
+metadata:
+  name: tomcat-deployment-instance
+spec:
+  template:
+    metadata:
+      name: tomcat-deployment-template
+    objects:
+      - apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: ${NAME}-deployment
+        spec:
+          selector:
+            matchLabels:
+              app: ${NAME}
+          replicas: 1
+          template:
+            metadata:
+              labels:
+                app: ${NAME}
+            spec:
+              containers:
+                - name: container
+                  image: >-
+                    ${IMAGE} 
+                  ports:
+                    - containerPort: 8080 
+                      protocol: TCP
+          strategy:
+            type: RollingUpdate
+            rollingUpdate:
+              maxSurge: "25%"
+              maxUnavailable: "25%"
+      - apiVersion: v1
+        kind: Service
+        metadata:
+          name: ${NAME}-service
+        spec:
+          selector:
+            app: ${NAME}
+          ports:
+            - protocol: TCP
+              port:  80
+              targetPort: 8080
+      - apiVersion: route.openshift.io/v1
+        kind: Route
+        metadata:
+          name: ${NAME}-route
+        spec:
+          path: /
+          to:
+            kind: Service
+            name: ${NAME}-service
+          port:
+            targetPort: 80
+    parameters:
+      - name: NAME
+        description: Name of the application
+        value: test-template-deploy
+      - name: IMAGE
+        description: IMAGE of the application
+        value: tomcat:8.5
+
+
+
+ 

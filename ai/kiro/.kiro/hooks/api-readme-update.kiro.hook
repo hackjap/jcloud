@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "name": "API README 자동 업데이트",
+  "description": "API 관련 파일이 수정될 때마다 README 파일을 자동으로 업데이트합니다",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/api/**/*.js",
+      "**/api/**/*.ts",
+      "**/api/**/*.py",
+      "**/routes/**/*.js",
+      "**/routes/**/*.ts",
+      "**/controllers/**/*.js",
+      "**/controllers/**/*.ts",
+      "**/*api*.js",
+      "**/*api*.ts",
+      "**/*api*.py"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "API 파일이 수정되었습니다. README.md 파일을 검토하고 다음 사항들을 업데이트해주세요:\n1. 새로 추가된 API 엔드포인트가 있다면 문서화\n2. 변경된 API 스펙이 있다면 업데이트\n3. 사용 예제나 파라미터 설명 갱신\n4. API 버전 정보 확인 및 업데이트\n변경된 파일들을 분석하여 README에 반영해야 할 내용을 파악하고 적절히 업데이트해주세요."
+  }
+}

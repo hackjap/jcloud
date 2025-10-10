@@ -1,0 +1,917 @@
+{
+    "allOptionsOfServer": [
+        {
+            "server": "172.10.60.87:30680",
+            "options": {
+                "selectedObjects": [
+                    {
+                        "objType": "tomcat",
+                        "objFamily": "javaee",
+                        "objHash": "-382264420",
+                        "objName": "/Seongpilui-MacBookPro.local/LOCAL-AGENT-CLOUD-CONFIG",
+                        "address": "10.212.0.50",
+                        "version": "2.20.0 2024-11-07 09:06 GMT_ENV_java8plus",
+                        "alive": true,
+                        "lastWakeUpTime": "1730972094144",
+                        "tags": {
+                            "ADC": false,
+                            "detected": "tomcat",
+                            "counter": "0"
+                        },
+                        "serverId": "-1082951330"
+                    }
+                ],
+                "templateName": null,
+                "layouts": {
+                    "lg": [
+                        {
+                            "w": 6,
+                            "h": 4,
+                            "x": 0,
+                            "y": 0,
+                            "i": "1",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        },
+                        {
+                            "w": 6,
+                            "h": 13,
+                            "x": 6,
+                            "y": 0,
+                            "i": "2",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        },
+                        {
+                            "w": 6,
+                            "h": 4,
+                            "x": 0,
+                            "y": 4,
+                            "i": "3",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        },
+                        {
+                            "w": 6,
+                            "h": 12,
+                            "x": 6,
+                            "y": 13,
+                            "i": "4",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        }
+                    ]
+                },
+                "boxes": [
+                    {
+                        "key": "1",
+                        "title": "CPU",
+                        "layout": {
+                            "w": 6,
+                            "h": 4,
+                            "x": 0,
+                            "y": 0,
+                            "i": "1",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        },
+                        "option": [
+                            {
+                                "mode": "nonexclusive",
+                                "type": "counter",
+                                "counterKey": "Cpu",
+                                "title": "CPU",
+                                "familyName": "host"
+                            }
+                        ],
+                        "advancedOption": {
+                            "chartType": {
+                                "name": "Chart Type",
+                                "type": "selector",
+                                "data": [
+                                    "LINE",
+                                    "LINE FILL",
+                                    "STACK AREA"
+                                ],
+                                "value": "LINE"
+                            }
+                        },
+                        "values": {
+                            "chartType": "LINE"
+                        },
+                        "config": false
+                    },
+                    {
+                        "key": "2",
+                        "title": "XLOG",
+                        "layout": {
+                            "w": 6,
+                            "h": 13,
+                            "x": 6,
+                            "y": 0,
+                            "i": "2",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        },
+                        "option": {
+                            "mode": "exclusive",
+                            "type": "xlog",
+                            "config": {
+                                "showPreview": {
+                                    "name": "SHOW PROCESS",
+                                    "type": "selector",
+                                    "data": [
+                                        "Y",
+                                        "N"
+                                    ],
+                                    "value": "N"
+                                },
+                                "showClassicMode": {
+                                    "name": "CLASSIC MODE",
+                                    "type": "selector",
+                                    "data": [
+                                        "Y",
+                                        "N"
+                                    ],
+                                    "value": "N"
+                                }
+                            },
+                            "title": "XLOG"
+                        },
+                        "values": {
+                            "showPreview": "N",
+                            "showClassicMode": "N"
+                        },
+                        "config": false
+                    },
+                    {
+                        "key": "3",
+                        "title": "Memory",
+                        "layout": {
+                            "w": 6,
+                            "h": 4,
+                            "x": 0,
+                            "y": 4,
+                            "i": "3",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        },
+                        "option": [
+                            {
+                                "mode": "nonexclusive",
+                                "type": "counter",
+                                "counterKey": "Mem",
+                                "title": "Memory",
+                                "familyName": "host"
+                            }
+                        ],
+                        "values": {
+                            "chartType": "LINE"
+                        },
+                        "config": false,
+                        "advancedOption": {
+                            "chartType": {
+                                "name": "Chart Type",
+                                "type": "selector",
+                                "data": [
+                                    "LINE",
+                                    "LINE FILL",
+                                    "STACK AREA"
+                                ],
+                                "value": "LINE"
+                            }
+                        }
+                    },
+                    {
+                        "key": "4",
+                        "title": "Active Speed",
+                        "layout": {
+                            "w": 6,
+                            "h": 12,
+                            "x": 6,
+                            "y": 13,
+                            "i": "4",
+                            "minW": 1,
+                            "minH": 3,
+                            "moved": false,
+                            "static": false
+                        },
+                        "option": {
+                            "mode": "exclusive",
+                            "type": "ActiveSpeed",
+                            "config": {
+                                "instanceNameWidth": {
+                                    "name": "Instance Name Width",
+                                    "type": "selector",
+                                    "data": [
+                                        "10%",
+                                        "20%",
+                                        "30%",
+                                        "40%",
+                                        "50%",
+                                        "60%",
+                                        "70%"
+                                    ],
+                                    "value": "20%"
+                                },
+                                "maxValue": {
+                                    "name": "MAX VALUE",
+                                    "type": "input",
+                                    "value": "50",
+                                    "tooltip": {
+                                        "type": "text",
+                                        "content": "cnt"
+                                    }
+                                },
+                                "singleLine": {
+                                    "name": "SINGLE LINE",
+                                    "type": "checkbox",
+                                    "value": false
+                                },
+                                "showCnt": {
+                                    "name": "SHOW COUNT",
+                                    "type": "checkbox",
+                                    "value": false
+                                }
+                            },
+                            "counterKey": "ActiveSpeed",
+                            "title": "Active Speed"
+                        },
+                        "values": {
+                            "instanceNameWidth": "20%",
+                            "maxValue": "50",
+                            "singleLine": false,
+                            "showCnt": false
+                        },
+                        "config": false
+                    }
+                ],
+                "preset": null,
+                "profileOptions": null,
+                "topologyPosition": null,
+                "topologyOptions": {
+                    "tpsToLineSpeed": true,
+                    "speedLevel": "fast",
+                    "redLine": true,
+                    "highlight": true,
+                    "distance": 300,
+                    "zoom": false,
+                    "pin": false,
+                    "lastUpdateTime": null,
+                    "grouping": true,
+                    "arcLine": false,
+                    "nodeCount": 0,
+                    "linkCount": 0
+                },
+                "alert": {
+                    "clearTime": 1731387779346,
+                    "clearItem": {}
+                },
+                "activeServerId": [
+                    {
+                        "id": "-1082951330",
+                        "obj": [
+                            {
+                                "objType": "tomcat",
+                                "objFamily": "javaee",
+                                "objHash": "-382264420",
+                                "objName": "/Seongpilui-MacBookPro.local/LOCAL-AGENT-CLOUD-CONFIG",
+                                "address": "10.212.0.50",
+                                "version": "2.20.0 2024-11-07 09:06 GMT_ENV_java8plus",
+                                "alive": true,
+                                "lastWakeUpTime": "1730972094144",
+                                "tags": {
+                                    "ADC": false,
+                                    "detected": "tomcat",
+                                    "counter": "0"
+                                },
+                                "serverId": "-1082951330"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "config": {
+        "servers": [
+            {
+                "protocol": "http",
+                "address": "172.10.60.87",
+                "port": "30680",
+                "authentification": "none",
+                "default": true,
+                "name": "scouter-server-7f49bfd954-rmdf4 (http://172.10.60.87:30680)",
+                "id": "-1082951330"
+            }
+        ],
+        "interval": 2000,
+        "realTimeLastRange": 10,
+        "realTimeXLogLastRange": 10,
+        "preload": "Y",
+        "alertInterval": 60,
+        "numberFormat": "0,0.0",
+        "decimalPoint": 1,
+        "dateFormat": "%Y-%m-%d",
+        "timeFormat": "%H:%M:%S",
+        "minuteFormat": "%H:%M",
+        "theme": "theme-blue/white",
+        "colorType": "white",
+        "graph": {
+            "type": 1,
+            "limit": "10",
+            "color": "instance",
+            "width": 2,
+            "opacity": 1,
+            "fill": "N",
+            "fillOpacity": 0.4,
+            "curve": "curveCatmullRom",
+            "break": "Y"
+        },
+        "alert": {
+            "notification": "Y"
+        },
+        "range": {
+            "shortHistoryRange": 360,
+            "shortHistoryStep": 10,
+            "longHistoryRange": 720,
+            "longHistoryStep": 60
+        },
+        "xlog": {
+            "classicMode": {
+                "rows": 5,
+                "columns": 5,
+                "opacity": 1,
+                "sampling": 100,
+                "fills": {
+                    "D_0_0": {
+                        "color": "#0062B1"
+                    },
+                    "D_0_2": {
+                        "color": "#0062B1"
+                    },
+                    "D_0_3": {
+                        "color": "#0062B1"
+                    },
+                    "D_0_4": {
+                        "color": "#0062B1"
+                    },
+                    "D_1_0": {
+                        "color": "#0062B1"
+                    },
+                    "D_1_1": {
+                        "color": "#0062B1"
+                    },
+                    "D_1_2": {
+                        "color": "#0062B1"
+                    },
+                    "D_1_3": {
+                        "color": "#0062B1"
+                    },
+                    "D_2_0": {
+                        "color": "#0062B1"
+                    },
+                    "D_2_1": {
+                        "color": "#0062B1"
+                    },
+                    "D_2_2": {
+                        "color": "#0062B1"
+                    },
+                    "D_2_3": {
+                        "color": "#0062B1"
+                    },
+                    "D_2_4": {
+                        "color": "#0062B1"
+                    },
+                    "D_3_1": {
+                        "color": "#0062B1"
+                    },
+                    "D_3_2": {
+                        "color": "#0062B1"
+                    },
+                    "D_3_3": {
+                        "color": "#0062B1"
+                    },
+                    "D_3_4": {
+                        "color": "#0062B1"
+                    },
+                    "D_4_0": {
+                        "color": "#0062B1"
+                    },
+                    "D_4_1": {
+                        "color": "#0062B1"
+                    },
+                    "D_4_2": {
+                        "color": "#0062B1"
+                    },
+                    "D_4_4": {
+                        "color": "#0062B1"
+                    }
+                }
+            },
+            "normal": {
+                "rows": 5,
+                "columns": 5,
+                "opacity": 0.7,
+                "sampling": 100,
+                "fills": {
+                    "D_0_0": {
+                        "color": "#0062B1"
+                    },
+                    "D_0_4": {
+                        "color": "#0062B1"
+                    },
+                    "D_1_1": {
+                        "color": "#0062B1"
+                    },
+                    "D_1_3": {
+                        "color": "#0062B1"
+                    },
+                    "D_2_2": {
+                        "color": "#0062B1"
+                    },
+                    "D_3_1": {
+                        "color": "#0062B1"
+                    },
+                    "D_3_3": {
+                        "color": "#0062B1"
+                    },
+                    "D_4_0": {
+                        "color": "#0062B1"
+                    },
+                    "D_4_4": {
+                        "color": "#0062B1"
+                    }
+                }
+            },
+            "async": {
+                "rows": 5,
+                "columns": 5,
+                "opacity": 0.7,
+                "sampling": 100,
+                "fills": {
+                    "D_0_0": {
+                        "color": "#888"
+                    },
+                    "D_0_4": {
+                        "color": "#888"
+                    },
+                    "D_1_1": {
+                        "color": "#888"
+                    },
+                    "D_1_3": {
+                        "color": "#888"
+                    },
+                    "D_2_2": {
+                        "color": "#888"
+                    },
+                    "D_3_1": {
+                        "color": "#888"
+                    },
+                    "D_3_3": {
+                        "color": "#888"
+                    },
+                    "D_4_0": {
+                        "color": "#888"
+                    },
+                    "D_4_4": {
+                        "color": "#888"
+                    }
+                }
+            },
+            "error": {
+                "rows": 5,
+                "columns": 5,
+                "opacity": 0.7,
+                "sampling": 100,
+                "fills": {
+                    "D_0_0": {
+                        "color": "#9F0500"
+                    },
+                    "D_0_4": {
+                        "color": "#9F0500"
+                    },
+                    "D_1_1": {
+                        "color": "#9F0500"
+                    },
+                    "D_1_3": {
+                        "color": "#9F0500"
+                    },
+                    "D_2_2": {
+                        "color": "#9F0500"
+                    },
+                    "D_3_1": {
+                        "color": "#9F0500"
+                    },
+                    "D_3_3": {
+                        "color": "#9F0500"
+                    },
+                    "D_4_0": {
+                        "color": "#9F0500"
+                    },
+                    "D_4_4": {
+                        "color": "#9F0500"
+                    }
+                }
+            }
+        },
+        "fonts": [
+            {
+                "val": "NanumSquare",
+                "name": "NanumSquare",
+                "generic": "sans-serif",
+                "type": "display"
+            },
+            {
+                "val": "Bungee",
+                "name": "Bungee",
+                "generic": "cursive",
+                "type": "display"
+            },
+            {
+                "val": "Righteous",
+                "name": "Righteous",
+                "generic": "cursive",
+                "type": "display"
+            },
+            {
+                "val": "Mina",
+                "name": "Mina",
+                "generic": "sans-serif",
+                "type": "sans-serif"
+            },
+            {
+                "val": "Nanum Gothic",
+                "name": "Nanum Gothic",
+                "generic": "sans-serif",
+                "type": "sans-serif"
+            },
+            {
+                "val": "Noto Sans",
+                "name": "Noto Sans",
+                "generic": "sans-serif",
+                "type": "sans-serif"
+            },
+            {
+                "val": "Nanum Gothic Coding",
+                "name": "Nanum Gothic Coding",
+                "generic": "monospace",
+                "type": "monospace"
+            },
+            {
+                "val": "Cousine",
+                "name": "Cousine",
+                "generic": "monospace",
+                "type": "monospace"
+            },
+            {
+                "val": "Space Mono",
+                "name": "Space Mono",
+                "generic": "monospace",
+                "type": "monospace"
+            },
+            {
+                "val": "Kavivanar",
+                "name": "Kavivanar",
+                "generic": "cursive",
+                "type": "Handwriting"
+            },
+            {
+                "val": "Handlee",
+                "name": "Handlee",
+                "generic": "cursive",
+                "type": "Handwriting"
+            }
+        ],
+        "fontSetting": {
+            "basic": "NanumSquare",
+            "menu": "Bungee",
+            "axis": "Bungee",
+            "axisFontSize": "8px",
+            "tooltip": "NanumSquare",
+            "profiler": "NanumSquare"
+        },
+        "others": {
+            "checkUpdate": "Y",
+            "errorReport": "N",
+            "xlogClassicMode": "N"
+        }
+    },
+    "options": {
+        "selectedObjects": [
+            {
+                "objType": "tomcat",
+                "objFamily": "javaee",
+                "objHash": "-382264420",
+                "objName": "/Seongpilui-MacBookPro.local/LOCAL-AGENT-CLOUD-CONFIG",
+                "address": "10.212.0.50",
+                "version": "2.20.0 2024-11-07 09:06 GMT_ENV_java8plus",
+                "alive": true,
+                "lastWakeUpTime": "1730972094144",
+                "tags": {
+                    "ADC": false,
+                    "detected": "tomcat",
+                    "counter": "0"
+                },
+                "serverId": "-1082951330"
+            }
+        ],
+        "templateName": null,
+        "layouts": {
+            "lg": [
+                {
+                    "w": 6,
+                    "h": 4,
+                    "x": 0,
+                    "y": 0,
+                    "i": "1",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                },
+                {
+                    "w": 6,
+                    "h": 13,
+                    "x": 6,
+                    "y": 0,
+                    "i": "2",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                },
+                {
+                    "w": 6,
+                    "h": 4,
+                    "x": 0,
+                    "y": 4,
+                    "i": "3",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                },
+                {
+                    "w": 6,
+                    "h": 12,
+                    "x": 6,
+                    "y": 13,
+                    "i": "4",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                }
+            ]
+        },
+        "boxes": [
+            {
+                "key": "1",
+                "title": "CPU",
+                "layout": {
+                    "w": 6,
+                    "h": 4,
+                    "x": 0,
+                    "y": 0,
+                    "i": "1",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                },
+                "option": [
+                    {
+                        "mode": "nonexclusive",
+                        "type": "counter",
+                        "counterKey": "Cpu",
+                        "title": "CPU",
+                        "familyName": "host"
+                    }
+                ],
+                "advancedOption": {
+                    "chartType": {
+                        "name": "Chart Type",
+                        "type": "selector",
+                        "data": [
+                            "LINE",
+                            "LINE FILL",
+                            "STACK AREA"
+                        ],
+                        "value": "LINE"
+                    }
+                },
+                "values": {
+                    "chartType": "LINE"
+                },
+                "config": false
+            },
+            {
+                "key": "2",
+                "title": "XLOG",
+                "layout": {
+                    "w": 6,
+                    "h": 13,
+                    "x": 6,
+                    "y": 0,
+                    "i": "2",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                },
+                "option": {
+                    "mode": "exclusive",
+                    "type": "xlog",
+                    "config": {
+                        "showPreview": {
+                            "name": "SHOW PROCESS",
+                            "type": "selector",
+                            "data": [
+                                "Y",
+                                "N"
+                            ],
+                            "value": "N"
+                        },
+                        "showClassicMode": {
+                            "name": "CLASSIC MODE",
+                            "type": "selector",
+                            "data": [
+                                "Y",
+                                "N"
+                            ],
+                            "value": "N"
+                        }
+                    },
+                    "title": "XLOG"
+                },
+                "values": {
+                    "showPreview": "N",
+                    "showClassicMode": "N"
+                },
+                "config": false
+            },
+            {
+                "key": "3",
+                "title": "Memory",
+                "layout": {
+                    "w": 6,
+                    "h": 4,
+                    "x": 0,
+                    "y": 4,
+                    "i": "3",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                },
+                "option": [
+                    {
+                        "mode": "nonexclusive",
+                        "type": "counter",
+                        "counterKey": "Mem",
+                        "title": "Memory",
+                        "familyName": "host"
+                    }
+                ],
+                "values": {
+                    "chartType": "LINE"
+                },
+                "config": false,
+                "advancedOption": {
+                    "chartType": {
+                        "name": "Chart Type",
+                        "type": "selector",
+                        "data": [
+                            "LINE",
+                            "LINE FILL",
+                            "STACK AREA"
+                        ],
+                        "value": "LINE"
+                    }
+                }
+            },
+            {
+                "key": "4",
+                "title": "Active Speed",
+                "layout": {
+                    "w": 6,
+                    "h": 12,
+                    "x": 6,
+                    "y": 13,
+                    "i": "4",
+                    "minW": 1,
+                    "minH": 3,
+                    "moved": false,
+                    "static": false
+                },
+                "option": {
+                    "mode": "exclusive",
+                    "type": "ActiveSpeed",
+                    "config": {
+                        "instanceNameWidth": {
+                            "name": "Instance Name Width",
+                            "type": "selector",
+                            "data": [
+                                "10%",
+                                "20%",
+                                "30%",
+                                "40%",
+                                "50%",
+                                "60%",
+                                "70%"
+                            ],
+                            "value": "20%"
+                        },
+                        "maxValue": {
+                            "name": "MAX VALUE",
+                            "type": "input",
+                            "value": "50",
+                            "tooltip": {
+                                "type": "text",
+                                "content": "cnt"
+                            }
+                        },
+                        "singleLine": {
+                            "name": "SINGLE LINE",
+                            "type": "checkbox",
+                            "value": false
+                        },
+                        "showCnt": {
+                            "name": "SHOW COUNT",
+                            "type": "checkbox",
+                            "value": false
+                        }
+                    },
+                    "counterKey": "ActiveSpeed",
+                    "title": "Active Speed"
+                },
+                "values": {
+                    "instanceNameWidth": "20%",
+                    "maxValue": "50",
+                    "singleLine": false,
+                    "showCnt": false
+                },
+                "config": false
+            }
+        ],
+        "preset": null,
+        "profileOptions": null,
+        "topologyPosition": null,
+        "topologyOptions": {
+            "tpsToLineSpeed": true,
+            "speedLevel": "fast",
+            "redLine": true,
+            "highlight": true,
+            "distance": 300,
+            "zoom": false,
+            "pin": false,
+            "lastUpdateTime": null,
+            "grouping": true,
+            "arcLine": false,
+            "nodeCount": 0,
+            "linkCount": 0
+        },
+        "alert": {
+            "clearTime": 1731387779346,
+            "clearItem": {}
+        },
+        "activeServerId": [
+            {
+                "id": "-1082951330",
+                "obj": [
+                    {
+                        "objType": "tomcat",
+                        "objFamily": "javaee",
+                        "objHash": "-382264420",
+                        "objName": "/Seongpilui-MacBookPro.local/LOCAL-AGENT-CLOUD-CONFIG",
+                        "address": "10.212.0.50",
+                        "version": "2.20.0 2024-11-07 09:06 GMT_ENV_java8plus",
+                        "alive": true,
+                        "lastWakeUpTime": "1730972094144",
+                        "tags": {
+                            "ADC": false,
+                            "detected": "tomcat",
+                            "counter": "0"
+                        },
+                        "serverId": "-1082951330"
+                    }
+                ]
+            }
+        ]
+    }
+}

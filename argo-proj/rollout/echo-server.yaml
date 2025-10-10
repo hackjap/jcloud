@@ -1,0 +1,50 @@
+#apiVersion: apps/v1
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: echo-server-blue
+spec:
+  strategy:
+    canary:
+      steps:
+      - setWeight: 20
+      - pause: {}
+      - setWeight: 40
+      - pause: {duration: 10}
+      - setWeight: 60
+      - pause: {duration: 10}
+      - setWeight: 80
+      - pause: {duration: 10}
+  replicas: 2
+  selector:
+    matchLabels:
+      app: echo-server
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: echo-server
+        version: blue
+    spec:
+      containers:
+      - name: echo-server
+        image: hashicorp/http-echo
+        args:
+        - "-text=Hello from Blue"
+        ports:
+        - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo-server-service
+spec:
+  selector:
+    app: echo-server
+    version: blue
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 5678
+    nodePort: 30000
+  type: NodePort

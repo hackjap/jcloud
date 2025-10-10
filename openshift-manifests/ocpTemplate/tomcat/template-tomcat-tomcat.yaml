@@ -1,0 +1,67 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: tomcat-deployment-template
+objects:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ${NAME}-deployment
+    spec:
+      selector:
+        matchLabels:
+          app: ${NAME}
+      replicas: 1
+      template:
+        metadata:
+          labels:
+            app: ${NAME}
+        spec:
+          containers:
+            - name: container
+              image: >-
+                tomcat:8.5
+              ports:
+                - containerPort: 8080
+                  protocol: TCP
+      strategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxSurge: ${MAX_SURGE}
+          maxUnavailable: ${MAX_UNAVAILABLE}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: ${NAME}-service
+    spec:
+      selector:
+        app: ${NAME}
+      ports:
+        - protocol: TCP
+          port: 80
+          targetPort: 8080
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: ${NAME}-route
+    spec:
+      path: /
+      to:
+        kind: Service
+        name: ${NAME}-service
+      port:
+        targetPort: 80
+parameters:
+  - name: NAME
+    description: Name of the application
+    value: tomcat-deploy-test
+  - name: REPLICAS
+    description: Number of replicas
+    value: "3"
+  - name: MAX_SURGE
+    description: Maximum surge during rolling update
+    value: "25%"
+  - name: MAX_UNAVAILABLE
+    description: Maximum unavailable during rolling update
+    value: "25%"
+
